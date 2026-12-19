@@ -17,7 +17,7 @@ let package = Package(
     ],
     dependencies: [
         // .package(path: "/Users/joannisorlandos/git/joannis/swift-nio-ssh"),
-        .package(path: "../swift-nio-ssh"),
+        .package(url: "https://github.com/jhancock1975/swift-nio-ssh.git", exact: "0.15.5-pockterm.1"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.0.0"),
         .package(url: "https://github.com/attaswift/BigInt.git", from: "6.0.0"),
         .package(url: "https://github.com/apple/swift-crypto.git", "5.0.0"..<"6.0.0"),
