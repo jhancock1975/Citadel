@@ -97,27 +97,27 @@ public struct DiffieHellmanGroup14Sha256: NIOSSHKeyExchangeAlgorithmProtocol {
                                               expectedKeySizes: ExpectedKeySizes) throws -> _KeyExchangeResult {
         let f = f.getBytes(at: 0, length: f.readableBytes)!
         
-        let serverPublicKey = CCryptoBoringSSL_BN_bin2bn(f, f.count, nil)!
-        defer { CCryptoBoringSSL_BN_free(serverPublicKey) }
-        let secret = CCryptoBoringSSL_BN_new()!
-        let serverHostKeyBN = CCryptoBoringSSL_BN_new()
-        defer { CCryptoBoringSSL_BN_free(serverHostKeyBN) }
+        let serverPublicKey = BN_bin2bn(f, f.count, nil)!
+        defer { BN_free(serverPublicKey) }
+        let secret = BN_new()!
+        let serverHostKeyBN = BN_new()
+        defer { BN_free(serverHostKeyBN) }
         
         var buffer = ByteBuffer()
         serverHostKey.write(to: &buffer)
         buffer.readWithUnsafeReadableBytes { buffer in
             let buffer = buffer.bindMemory(to: UInt8.self)
-            CCryptoBoringSSL_BN_bin2bn(buffer.baseAddress!, buffer.count, serverHostKeyBN)
+            BN_bin2bn(buffer.baseAddress!, buffer.count, serverHostKeyBN)
             return buffer.count
         }
         
-        let ctx = CCryptoBoringSSL_BN_CTX_new()
-        defer { CCryptoBoringSSL_BN_CTX_free(ctx) }
+        let ctx = BN_CTX_new()
+        defer { BN_CTX_free(ctx) }
         
-        let group = CCryptoBoringSSL_BN_bin2bn(dh14p, dh14p.count, nil)
-        defer { CCryptoBoringSSL_BN_free(group) }
+        let group = BN_bin2bn(dh14p, dh14p.count, nil)
+        defer { BN_free(group) }
         
-        guard CCryptoBoringSSL_BN_mod_exp(
+        guard BN_mod_exp(
             secret,
             serverPublicKey,
             ourKey.privateExponent,
@@ -128,8 +128,8 @@ public struct DiffieHellmanGroup14Sha256: NIOSSHKeyExchangeAlgorithmProtocol {
         }
         
         var sharedSecret = [UInt8]()
-        sharedSecret.reserveCapacity(Int(CCryptoBoringSSL_BN_num_bytes(secret)))
-        CCryptoBoringSSL_BN_bn2bin(secret, &sharedSecret)
+        sharedSecret.reserveCapacity(Int(BN_num_bytes(secret)))
+        BN_bn2bin(secret, &sharedSecret)
         
         self.sharedSecret = Data(sharedSecret)
         

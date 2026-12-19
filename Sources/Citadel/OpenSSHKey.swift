@@ -41,9 +41,9 @@ extension Insecure.RSA.PrivateKey: ByteBufferConvertible {
             throw InvalidOpenSSHKey.invalidLayout
         }
         
-        let privateExponent = CCryptoBoringSSL_BN_bin2bn(dBytes, dBytes.count, nil)!
-        let publicExponent = CCryptoBoringSSL_BN_bin2bn(eBytes, eBytes.count, nil)!
-        let modulus = CCryptoBoringSSL_BN_bin2bn(nBytes, nBytes.count, nil)!
+        let privateExponent = BN_bin2bn(dBytes, dBytes.count, nil)!
+        let publicExponent = BN_bin2bn(eBytes, eBytes.count, nil)!
+        let modulus = BN_bin2bn(nBytes, nBytes.count, nil)!
 
         return self.init(privateExponent: privateExponent, publicExponent: publicExponent, modulus: modulus)
     }
@@ -148,10 +148,10 @@ extension ByteBuffer {
             throw InvalidOpenSSHKey.invalidPadding
         }
         
-        let context = CCryptoBoringSSL_EVP_CIPHER_CTX_new()
-        defer { CCryptoBoringSSL_EVP_CIPHER_CTX_free(context) }
+        let context = EVP_CIPHER_CTX_new()
+        defer { EVP_CIPHER_CTX_free(context) }
         
-        guard CCryptoBoringSSL_EVP_CipherInit(
+        guard EVP_CipherInit(
             context,
             cipher,
             key,
@@ -165,7 +165,7 @@ extension ByteBuffer {
             var byteBufferPointer = buffer.bindMemory(to: UInt8.self).baseAddress!
             try withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 16) { decryptedBuffer in
                 for _ in 0..<buffer.count / 16 {
-                    guard CCryptoBoringSSL_EVP_Cipher(
+                    guard EVP_Cipher(
                         context,
                         decryptedBuffer.baseAddress!,
                         byteBufferPointer,
@@ -231,9 +231,9 @@ enum OpenSSH {
             case .none:
                 ()
             case .aes128ctr:
-                try buffer.decryptAES(cipher: CCryptoBoringSSL_EVP_aes_128_ctr(), key: key, iv: iv)
+                try buffer.decryptAES(cipher: EVP_aes_128_ctr(), key: key, iv: iv)
             case .aes256ctr:
-                try buffer.decryptAES(cipher: CCryptoBoringSSL_EVP_aes_256_ctr(), key: key, iv: iv)
+                try buffer.decryptAES(cipher: EVP_aes_256_ctr(), key: key, iv: iv)
             }
         }
     }

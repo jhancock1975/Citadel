@@ -7,7 +7,7 @@ import Crypto
 enum _SHA512 {
     static let didInit: Bool = {
         citadel_set_crypto_hash_sha512 { output, input, inputLength in
-            CCryptoBoringSSL_EVP_Digest(input, Int(inputLength), output, nil, CCryptoBoringSSL_EVP_sha512(), nil)
+            EVP_Digest(input, Int(inputLength), output, nil, EVP_sha512(), nil)
         }
         return true
     }()

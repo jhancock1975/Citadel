@@ -111,7 +111,7 @@ extension ByteBuffer {
     
     @discardableResult
     mutating func writeMPBignum(_ bignum: UnsafePointer<BIGNUM>) -> Int {
-        let projectedSize = 4 + Int(CCryptoBoringSSL_BN_num_bytes(bignum))
+        let projectedSize = 4 + Int(BN_num_bytes(bignum))
         reserveCapacity(minimumWritableBytes: projectedSize)
         let mpIntSizeOffset = writerIndex
         moveWriterIndex(forwardBy: 4)
@@ -122,13 +122,13 @@ extension ByteBuffer {
     
     @discardableResult
     mutating func writeBignum(_ bignum: UnsafePointer<BIGNUM>) -> Int {
-        var size = (CCryptoBoringSSL_BN_num_bits(bignum) + 7) / 8
+        var size = (BN_num_bits(bignum) + 7) / 8
         writeWithUnsafeMutableBytes(minimumWritableBytes: Int(size + 1)) { buffer in
             let buffer = buffer.bindMemory(to: UInt8.self)
             
             buffer.baseAddress!.pointee = 0
             
-            CCryptoBoringSSL_BN_bn2bin(bignum, buffer.baseAddress! + 1)
+            BN_bn2bin(bignum, buffer.baseAddress! + 1)
             
             if buffer[1] & 0x80 != 0 {
                 size += 1

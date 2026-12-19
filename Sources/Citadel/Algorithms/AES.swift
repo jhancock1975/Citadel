@@ -70,8 +70,8 @@ public final class AES128CTR: NIOSSHTransportProtection {
 
         self.keys = initialKeys
         self.keySizes = keySizes
-        self.encryptionContext = CCryptoBoringSSL_EVP_CIPHER_CTX_new()
-        self.decryptionContext = CCryptoBoringSSL_EVP_CIPHER_CTX_new()
+        self.encryptionContext = EVP_CIPHER_CTX_new()
+        self.decryptionContext = EVP_CIPHER_CTX_new()
         
         let outboundEncryptionKey = initialKeys.outboundEncryptionKey.withUnsafeBytes { buffer -> [UInt8] in
             let outboundEncryptionKey = Array(buffer.bindMemory(to: UInt8.self))
@@ -85,9 +85,9 @@ public final class AES128CTR: NIOSSHTransportProtection {
             return inboundEncryptionKey
         }
         
-        guard CCryptoBoringSSL_EVP_CipherInit(
+        guard EVP_CipherInit(
             encryptionContext,
-            CCryptoBoringSSL_EVP_aes_128_ctr(),
+            EVP_aes_128_ctr(),
             outboundEncryptionKey,
             initialKeys.initialOutboundIV,
             1
@@ -95,9 +95,9 @@ public final class AES128CTR: NIOSSHTransportProtection {
             throw CitadelError.cryptographicError
         }
         
-        guard CCryptoBoringSSL_EVP_CipherInit(
+        guard EVP_CipherInit(
             decryptionContext,
-            CCryptoBoringSSL_EVP_aes_128_ctr(),
+            EVP_aes_128_ctr(),
             inboundEncryptionKey,
             initialKeys.initialInboundIV,
             0
@@ -128,9 +128,9 @@ public final class AES128CTR: NIOSSHTransportProtection {
             return inboundEncryptionKey
         }
         
-        guard CCryptoBoringSSL_EVP_CipherInit(
+        guard EVP_CipherInit(
             encryptionContext,
-            CCryptoBoringSSL_EVP_aes_128_ctr(),
+            EVP_aes_128_ctr(),
             outboundEncryptionKey,
             newKeys.initialOutboundIV,
             1
@@ -138,9 +138,9 @@ public final class AES128CTR: NIOSSHTransportProtection {
             throw CitadelError.cryptographicError
         }
         
-        guard CCryptoBoringSSL_EVP_CipherInit(
+        guard EVP_CipherInit(
             decryptionContext,
-            CCryptoBoringSSL_EVP_aes_128_ctr(),
+            EVP_aes_128_ctr(),
             inboundEncryptionKey,
             newKeys.initialInboundIV,
             0
@@ -161,7 +161,7 @@ public final class AES128CTR: NIOSSHTransportProtection {
             let out = UnsafeMutablePointer<UInt8>.allocate(capacity: Self.cipherBlockSize)
             defer { out.deallocate() }
             
-            guard CCryptoBoringSSL_EVP_Cipher(
+            guard EVP_Cipher(
                 decryptionContext,
                 out,
                 source.baseAddress!,
@@ -210,7 +210,7 @@ public final class AES128CTR: NIOSSHTransportProtection {
                     let plaintextPointer = plaintext.baseAddress!
                     
                     while count < ciphertext.count {
-                        guard CCryptoBoringSSL_EVP_Cipher(
+                        guard EVP_Cipher(
                             decryptionContext,
                             plaintextPointer + count,
                             ciphertextPointer + count,
@@ -346,7 +346,7 @@ public final class AES128CTR: NIOSSHTransportProtection {
                 let ciphertextPointer = ciphertext.baseAddress!
                 
                 while count < encryptedBufferSize {
-                    guard CCryptoBoringSSL_EVP_Cipher(
+                    guard EVP_Cipher(
                         encryptionContext,
                         ciphertextPointer + count,
                         plaintextPointer + count,
@@ -368,8 +368,8 @@ public final class AES128CTR: NIOSSHTransportProtection {
     }
     
     deinit {
-        CCryptoBoringSSL_EVP_CIPHER_CTX_free(encryptionContext)
-        CCryptoBoringSSL_EVP_CIPHER_CTX_free(decryptionContext)
+        EVP_CIPHER_CTX_free(encryptionContext)
+        EVP_CIPHER_CTX_free(decryptionContext)
     }
 }
 

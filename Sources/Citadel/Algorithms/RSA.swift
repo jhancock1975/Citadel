@@ -22,8 +22,8 @@ extension Insecure.RSA {
         internal let modulus: UnsafeMutablePointer<BIGNUM>
         
         deinit {
-            CCryptoBoringSSL_BN_free(modulus)
-            CCryptoBoringSSL_BN_free(publicExponent)
+            BN_free(modulus)
+            BN_free(publicExponent)
         }
         
         public var rawRepresentation: Data {
@@ -55,16 +55,16 @@ extension Insecure.RSA {
         }
         
         public func isValidSignature<D: DataProtocol>(_ signature: Signature, for digest: D) -> Bool {
-            let context = CCryptoBoringSSL_RSA_new()
-            defer { CCryptoBoringSSL_RSA_free(context) }
+            let context = RSA_new()
+            defer { RSA_free(context) }
 
             // Copy, so that our local `self.modulus` isn't freed by RSA_free
-            let modulus = CCryptoBoringSSL_BN_new()!
-            let publicExponent = CCryptoBoringSSL_BN_new()!
+            let modulus = BN_new()!
+            let publicExponent = BN_new()!
             
-            CCryptoBoringSSL_BN_copy(modulus, self.modulus)
-            CCryptoBoringSSL_BN_copy(publicExponent, self.publicExponent)
-            guard CCryptoBoringSSL_RSA_set0_key(
+            BN_copy(modulus, self.modulus)
+            BN_copy(publicExponent, self.publicExponent)
+            guard RSA_set0_key(
                 context,
                 modulus,
                 publicExponent,
@@ -75,10 +75,10 @@ extension Insecure.RSA {
             
             var clientSignature = [UInt8](repeating: 0, count: 20)
             let digest = Array(digest)
-            CCryptoBoringSSL_SHA1(digest, digest.count, &clientSignature)
+            SHA1(digest, digest.count, &clientSignature)
             
             let signature = Array(signature.rawRepresentation)
-            return CCryptoBoringSSL_RSA_verify(
+            return RSA_verify(
                 NID_sha1,
                 clientSignature,
                 20,
@@ -119,8 +119,8 @@ extension Insecure.RSA {
             let publicExponentBytes = publicExponent.readBytes(length: publicExponent.readableBytes)!
             let modulusBytes = modulus.readBytes(length: modulus.readableBytes)!
             return .init(
-                publicExponent: CCryptoBoringSSL_BN_bin2bn(publicExponentBytes, publicExponentBytes.count, nil),
-                modulus: CCryptoBoringSSL_BN_bin2bn(modulusBytes, modulusBytes.count, nil)
+                publicExponent: BN_bin2bn(publicExponentBytes, publicExponentBytes.count, nil),
+                modulus: BN_bin2bn(modulusBytes, modulusBytes.count, nil)
             )
         }
     }
@@ -183,24 +183,24 @@ extension Insecure.RSA {
         }
         
         deinit {
-            CCryptoBoringSSL_BN_free(privateExponent)
+            BN_free(privateExponent)
         }
         
         public init(bits: Int = 2047, publicExponent e: BigUInt = 65537) {
-            let privateKey = CCryptoBoringSSL_BN_new()!
-            let publicKey = CCryptoBoringSSL_BN_new()!
-            let group = CCryptoBoringSSL_BN_bin2bn(dh14p, dh14p.count, nil)!
-            let generator = CCryptoBoringSSL_BN_bin2bn(generator2, generator2.count, nil)!
-            let bignumContext = CCryptoBoringSSL_BN_CTX_new()
+            let privateKey = BN_new()!
+            let publicKey = BN_new()!
+            let group = BN_bin2bn(dh14p, dh14p.count, nil)!
+            let generator = BN_bin2bn(generator2, generator2.count, nil)!
+            let bignumContext = BN_CTX_new()
             
-            CCryptoBoringSSL_BN_rand(privateKey, 256 * 8 - 1, 0, /*-1*/BN_RAND_BOTTOM_ANY)
-            CCryptoBoringSSL_BN_mod_exp(publicKey, generator, privateKey, group, bignumContext)
+            BN_rand(privateKey, 256 * 8 - 1, 0, /*-1*/BN_RAND_BOTTOM_ANY)
+            BN_mod_exp(publicKey, generator, privateKey, group, bignumContext)
             let eBytes = Array(e.serialize())
-            let e = CCryptoBoringSSL_BN_bin2bn(eBytes, eBytes.count, nil)!
+            let e = BN_bin2bn(eBytes, eBytes.count, nil)!
             
-            CCryptoBoringSSL_BN_CTX_free(bignumContext)
-            CCryptoBoringSSL_BN_free(generator)
-            CCryptoBoringSSL_BN_free(group)
+            BN_CTX_free(bignumContext)
+            BN_free(generator)
+            BN_free(group)
             
             self.privateExponent = privateKey
             self._publicKey = .init(
@@ -210,18 +210,18 @@ extension Insecure.RSA {
         }
         
         public func signature<D: DataProtocol>(for message: D) throws -> Signature {
-            let context = CCryptoBoringSSL_RSA_new()
-            defer { CCryptoBoringSSL_RSA_free(context) }
+            let context = RSA_new()
+            defer { RSA_free(context) }
 
             // Copy, so that our local `self.modulus` isn't freed by RSA_free
-            let modulus = CCryptoBoringSSL_BN_new()!
-            let publicExponent = CCryptoBoringSSL_BN_new()!
-            let privateExponent = CCryptoBoringSSL_BN_new()!
+            let modulus = BN_new()!
+            let publicExponent = BN_new()!
+            let privateExponent = BN_new()!
             
-            CCryptoBoringSSL_BN_copy(modulus, self._publicKey.modulus)
-            CCryptoBoringSSL_BN_copy(publicExponent, self._publicKey.publicExponent)
-            CCryptoBoringSSL_BN_copy(privateExponent, self.privateExponent)
-            guard CCryptoBoringSSL_RSA_set0_key(
+            BN_copy(modulus, self._publicKey.modulus)
+            BN_copy(publicExponent, self._publicKey.publicExponent)
+            BN_copy(privateExponent, self.privateExponent)
+            guard RSA_set0_key(
                 context,
                 modulus,
                 publicExponent,
@@ -234,7 +234,7 @@ extension Insecure.RSA {
             let out = UnsafeMutablePointer<UInt8>.allocate(capacity: 4096)
             defer { out.deallocate() }
             var outLength: UInt32 = 4096
-            let result = CCryptoBoringSSL_RSA_sign(
+            let result = RSA_sign(
                 NID_sha1,
                 hash,
                 Int(hash.count),
@@ -269,15 +269,15 @@ extension Insecure.RSA {
         }
         
         internal func generatedSharedSecret(with publicKey: PublicKey, modulus: BigUInt) -> Data {
-            let secret = CCryptoBoringSSL_BN_new()
-            defer { CCryptoBoringSSL_BN_free(secret) }
+            let secret = BN_new()
+            defer { BN_free(secret) }
             
-            let ctx = CCryptoBoringSSL_BN_CTX_new()
-            defer { CCryptoBoringSSL_BN_CTX_free(ctx) }
+            let ctx = BN_CTX_new()
+            defer { BN_CTX_free(ctx) }
             
-            let group = CCryptoBoringSSL_BN_bin2bn(dh14p, dh14p.count, nil)!
-            defer { CCryptoBoringSSL_BN_free(group) }
-            CCryptoBoringSSL_BN_mod_exp(
+            let group = BN_bin2bn(dh14p, dh14p.count, nil)!
+            defer { BN_free(group) }
+            BN_mod_exp(
                 secret,
                 publicKey.modulus,
                 privateExponent,
@@ -286,8 +286,8 @@ extension Insecure.RSA {
             )
             
             var array = [UInt8]()
-            array.reserveCapacity(Int(CCryptoBoringSSL_BN_num_bytes(secret)))
-            CCryptoBoringSSL_BN_bn2bin(secret, &array)
+            array.reserveCapacity(Int(BN_num_bytes(secret)))
+            BN_bn2bin(secret, &array)
             return Data(array)
         }
     }
@@ -316,8 +316,8 @@ extension BigUInt {
     }
     
     fileprivate init(boringSSL bignum: UnsafeMutablePointer<BIGNUM>) {
-        var data = [UInt8](repeating: 0, count: Int(CCryptoBoringSSL_BN_num_bytes(bignum)))
-        CCryptoBoringSSL_BN_bn2bin(bignum, &data)
+        var data = [UInt8](repeating: 0, count: Int(BN_num_bytes(bignum)))
+        BN_bn2bin(bignum, &data)
         self.init(Data(data))
     }
 }

@@ -110,13 +110,13 @@ extension Insecure.RSA.PrivateKey: OpenSSHPrivateKey {
         let publicKey = privateKey.publicKey as! Insecure.RSA.PublicKey
         
         // Copy, so that our values stored in `privateKey` aren't freed when exciting the initializers scope
-        let modulus = CCryptoBoringSSL_BN_new()!
-        let publicExponent = CCryptoBoringSSL_BN_new()!
-        let privateExponent = CCryptoBoringSSL_BN_new()!
+        let modulus = BN_new()!
+        let publicExponent = BN_new()!
+        let privateExponent = BN_new()!
         
-        CCryptoBoringSSL_BN_copy(modulus, publicKey.modulus)
-        CCryptoBoringSSL_BN_copy(publicExponent, publicKey.publicExponent)
-        CCryptoBoringSSL_BN_copy(privateExponent, privateKey.privateExponent)
+        BN_copy(modulus, publicKey.modulus)
+        BN_copy(publicExponent, publicKey.publicExponent)
+        BN_copy(privateExponent, privateKey.privateExponent)
         
         self.init(privateExponent: privateExponent, publicExponent: publicExponent, modulus: modulus)
     }
