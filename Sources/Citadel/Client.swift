@@ -365,6 +365,16 @@ public final class SSHClient {
         onNewSession(session)
     }
     
+    /// The key exchange algorithm negotiated on the current keys, such as
+    /// `mlkem768x25519-sha256` or `curve25519-sha256`. Nil before keys are
+    /// exchanged. Updated on each rekey.
+    public func negotiatedKeyExchangeAlgorithm() async throws -> String? {
+        let session = self.session
+        return try await session.channel.eventLoop.submit {
+            session.sshHandler.value.negotiatedKeyExchangeAlgorithm
+        }.get()
+    }
+
     public func close() async throws {
         self.userInitiatedClose = true
         try await self.session.channel.close()
