@@ -19,6 +19,7 @@ let package = Package(
         // .package(path: "/Users/joannisorlandos/git/joannis/swift-nio-ssh"),
         .package(url: "https://github.com/jhancock1975/swift-nio-ssh.git", exact: "0.15.5-pockterm.2"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.0.0"),
+        .package(url: "https://github.com/apple/swift-nio.git", from: "2.81.0"),
         .package(url: "https://github.com/attaswift/BigInt.git", from: "6.0.0"),
         .package(url: "https://github.com/apple/swift-crypto.git", "5.0.0"..<"6.0.0"),
         .package(url: "https://github.com/mtynior/ColorizeSwift.git", from: "1.5.0"),
@@ -34,6 +35,8 @@ let package = Package(
                 .product(name: "_CryptoExtras", package: "swift-crypto"),
                 .product(name: "BigInt", package: "BigInt"),
                 .product(name: "Logging", package: "swift-log"),
+                .product(name: "NIO", package: "swift-nio"),
+                .product(name: "NIOPosix", package: "swift-nio"),
             ]
         ),
         .executableTarget(
