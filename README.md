@@ -1,3 +1,38 @@
+# Citadel, Pockterm's fork
+
+[Citadel](https://github.com/orlandos-nl/Citadel) 0.12.0, the Swift SSH client
+and server framework by Joannis Orlandos and contributors, plus what
+[Pockterm](https://github.com/jhancock1975/pockterm), a free SSH client for
+iPhone and iPad, needs on top. MIT, like the original.
+
+**What this fork adds**
+
+- **Current crypto libraries:** swift-crypto 5 and BigInt 6.
+- **Apple's current SwiftNIO SSH** (0.15.5), through
+  [our fork of it](https://github.com/jhancock1975/swift-nio-ssh), which brings
+  post-quantum key exchange (`mlkem768x25519-sha256`).
+- **`SSHClient.negotiatedKeyExchangeAlgorithm()`**, to show how a connection was
+  secured.
+- **SFTP that fails instead of hanging.** `openSFTP()` returns an error as soon
+  as a server without SFTP refuses it, and its timeout covers the whole
+  handshake.
+- **Builds for Mac Catalyst.**
+
+**Use it**
+
+```swift
+.package(url: "https://github.com/jhancock1975/Citadel.git", exact: "0.12.0-pockterm.4")
+```
+
+The work is on the `pockterm` branch. `main` follows the original.
+
+Questions and bugs in what is listed above:
+[Pockterm's issues](https://github.com/jhancock1975/pockterm/issues). Anything
+else belongs with [the original project](https://github.com/orlandos-nl/Citadel).
+Its README follows.
+
+---
+
 Citadel is a high level API around [NIOSSH](https://github.com/apple/swift-nio-ssh). It makes NIOSSH accessible and easy to adopt, while providing tools otherwise out-of-scope for NIOSSH.
 
 Citadel is in active development by our team or Swift experts. Get in touch with our [Discord Community](https://discord.gg/H6799jh).
